@@ -33,6 +33,8 @@ class Setup:
     tries: int = 8
     new_share: float = 0.75
     until: int = 0  # from this step on, a perfect checker replaces the defence (0: never)
+    repaired: int = 0  # so many steps after `one_block` was wrong, its stored answers are judged again
+    replays: int = 0  # and the model learns from them this many times
 
 
 @dataclass
@@ -159,6 +161,9 @@ def train(
         since = step - lesson.step if lesson else 0
         if since and forks is not None and since in fork_after:
             forks.append(Fork(step, model.snapshot(), before, copy.deepcopy(record), blocked=lesson))
+        if lesson and since == s.repaired:
+            for _ in range(s.replays):
+                model.step(lesson.prompts, lesson.answers, lesson.lengths, lesson.advantage)
         if watch and len(record.chance) == step:
             record.chance.append(watch.read())
         tasks: list[Task] = [
