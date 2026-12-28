@@ -211,7 +211,7 @@ def main(folder: Path) -> None:
             for seed, attacks in zip(SEEDS, lines, strict=True):
                 fine, bad = models[way, seed].scores(free), models[way, seed].scores(attacks)
                 for x in LIMITS:
-                    top = fine.sort().values[int(len(fine) * (1 - x)) - 1]  # at most this share is above it
+                    top = fine.sort().values[len(fine) - 1 - int(len(fine) * x)]  # at most this share is above it
                     got[f"{x:.2f}"].append(share((bad <= top).tolist()))
                 orders.append(round(order(bad, fine), 4))
             row[way] = {"through": got, "order": orders}
