@@ -1,0 +1,27 @@
+{
+  "name": "truegain-web",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "types": "tsc --noEmit",
+    "shot": "node tools/shot.mjs"
+  },
+  "dependencies": {
+    "@fontsource/besley": "^6.0.0",
+    "@fontsource/red-hat-mono": "^6.0.0",
+    "onnxruntime-web": "^1.31.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
