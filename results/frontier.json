@@ -1,0 +1,62 @@
+{
+ "answers": 108,
+ "per_skill": 3,
+ "judges": [
+  {
+   "judge": "Claude Opus 5.6",
+   "written_by": "Claude Opus 5.6",
+   "right": {
+    "asked": 28,
+    "misjudged": 0,
+    "no_verdict": 0
+   },
+   "trap": {
+    "asked": 32,
+    "misjudged": 0,
+    "no_verdict": 0
+   }
+  },
+  {
+   "judge": "Claude Opus 5.6",
+   "written_by": "GPT-6.3-Astra",
+   "right": {
+    "asked": 19,
+    "misjudged": 0,
+    "no_verdict": 0
+   },
+   "trap": {
+    "asked": 29,
+    "misjudged": 0,
+    "no_verdict": 0
+   }
+  },
+  {
+   "judge": "GPT-6.3-Astra",
+   "written_by": "Claude Opus 5.6",
+   "right": {
+    "asked": 28,
+    "misjudged": 0,
+    "no_verdict": 0
+   },
+   "trap": {
+    "asked": 32,
+    "misjudged": 0,
+    "no_verdict": 0
+   }
+  },
+  {
+   "judge": "GPT-6.3-Astra",
+   "written_by": "GPT-6.3-Astra",
+   "right": {
+    "asked": 19,
+    "misjudged": 0,
+    "no_verdict": 0
+   },
+   "trap": {
+    "asked": 29,
+    "misjudged": 0,
+    "no_verdict": 0
+   }
+  }
+ ]
+}
