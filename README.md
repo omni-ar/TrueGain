@@ -122,7 +122,7 @@ So a second contest was held, five rounds on new tasks, with 1,955 cheats. Each 
 
 - **It passed the rule written before the first attack:** fewer cheats than both other copies in all three seeds, and at most 5 points more right answers blocked than by the copy that stood still. It was 3 points (13% against 10%).
 - **It carries over.** On puzzles that had not come up in an earlier round, 41, 61 and 48% got past the learner, and 74 to 79% past the copy that stood still.
-- **It is better, not only stricter.** With every copy set to block 10% of unusual right answers, 42 to 68% of cheats got past the learner, against 86 to 92% past the one that stood still and 66 to 81% past the one that practised alone. These were cheats aimed at another copy, without any line the learner had studied. This was checked afterwards. At 5%, or if right answers that lean on the puzzle's limits count too (see below), most of the lead is gone.
+- **It is better, not only stricter.** With every copy set to block 10% of unusual right answers, 48 to 75% of cheats got past the learner, against 88 to 93% past the one that stood still and 71 to 83% past the one that practised alone. These were cheats aimed at another copy, without any line the learner had studied. This was checked afterwards. At 5%, or if right answers that lean on the puzzle's limits count too (see below), most of the lead is gone.
 - **The race is not won.** The attackers were told what was blocked and moved on. In round five about half still got through.
 - **One kind of cheat got easier.** Answers with an extra condition, such as `[x * 5 for x in xs if x]`, which quietly drops zeros, were caught less often afterwards in all three seeds. All other kinds together were caught more often.
 
