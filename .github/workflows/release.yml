@@ -1,0 +1,72 @@
+# A tag such as v0.2.0 releases the published models, but only if every check and the release gate pass.
+#
+# To have them on Hugging Face as well, set the variable HF_MODEL (such as your-name/truegain-defender) and the secret
+# HF_TOKEN (a token that may write to that one model) in the settings of the repository. Without both, nothing is sent.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  github:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install numpy onnxruntime
+      - run: python -m truegain.ship card --out MODEL_CARD.md
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shopt -s nullglob
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" \
+            --generate-notes MODEL_CARD.md web/public/models/registry.json web/public/models/*.onnx release/*.onnx
+
+  hugging-face:
+    needs: github
+    if: vars.HF_MODEL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HAS_TOKEN: ${{ secrets.HF_TOKEN != '' }}
+      HF_MODEL: ${{ vars.HF_MODEL }}
+    steps:
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "HF_MODEL is set but the secret HF_TOKEN is not, so nothing is sent."
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - if: env.HAS_TOKEN == 'true'
+        name: Put the files and the model card together
+        run: |
+          pip install numpy onnxruntime "huggingface_hub>=2,<3"
+          shopt -s nullglob
+          mkdir upload
+          cp web/public/models/registry.json web/public/models/*.onnx release/*.onnx upload/
+          python -m truegain.ship card --out upload/README.md
+      - if: env.HAS_TOKEN == 'true'
+        name: Upload
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: hf upload "$HF_MODEL" upload . --commit-message "TrueGain $GITHUB_REF_NAME"

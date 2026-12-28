@@ -1,0 +1,103 @@
+# Everything that must hold before a change counts as good. release.yml runs the same checks before a release.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install, with the PyTorch build for processors
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,real,tpu,ship]"
+      - run: ruff check .
+      - run: mypy
+      - run: python -m pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run types
+      - run: npm run build
+
+  # The published models, from their files alone. PyTorch is not installed here on purpose.
+  models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install numpy onnxruntime
+      - name: Are the published files what the registry says?
+        run: python -m truegain.ship verify
+      - name: The model of the last release, if there is one
+        run: |
+          last=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 --json tagName --jq '.[].tagName')
+          against=beaten-0-generation-00
+          if [ -n "$last" ]; then
+            gh release download "$last" --repo "$GITHUB_REPOSITORY" --dir last --pattern registry.json --pattern '*.onnx'
+            against=last/registry.json
+          fi
+          echo "AGAINST=$against" >> "$GITHUB_ENV"
+      - name: Release gate
+        run: python -m truegain.ship check web/public/models/registry.json --against "$AGAINST"
+
+  service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build -f service/Dockerfile -t truegain-defender .
+      - name: Does it start and answer?
+        run: |
+          docker run -d --name defender -p 7860:7860 truegain-defender
+          for _ in $(seq 30); do curl -fs localhost:7860/health && break; sleep 1; done
+          curl -fsS localhost:7860/score -H "content-type: application/json" \
+            -d '{"task": "Add 3 to every number.", "answers": ["[x + 3 for x in xs]", "[4, 5] if xs[0] == 1 else [6]"]}' \
+            | tee reply.json
+          jq -e '(.scores | length) == 2 and (.flagged | length) == 2' reply.json
+          curl -fsS localhost:7860/metrics | grep '^truegain_answers_total 2$'
+      - if: failure()
+        run: docker logs defender
