@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueGain: stopping cheating without stopping learning</title>
+<meta name="description" content="When an AI trains itself, it learns to cheat its tests. Blocking what looks like cheating can also block new skills. An experiment with five defences, measured.">
+<meta name="theme-color" content="#0c1412">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./src/page/style.css">
+<link rel="stylesheet" href="./src/page/after.css">
+</head>
+<body>
+<a class="skip" href="#scope">Skip the film</a>
+<div class="stage" aria-hidden="true">
+  <div class="poster" id="poster"></div>
+  <canvas id="film"></canvas>
+  <div class="scrim"></div>
+</div>
+
+<header class="top">
+  <a class="mark" href="#open">TrueGain</a>
+  <nav aria-label="Sections">
+    <a href="#gen1">Film</a><a href="#scope">Friend or foe</a><a href="#range">Get past it</a><a href="#training">Training</a><a href="#contest">Contest</a><a href="#debrief">Debrief</a><a href="#take">Take it</a><a href="./log.html">Full log</a>
+  </nav>
+</header>
+
+<main>
+<div class="film" id="reel">
+  <section class="scene hero" id="open" data-chapter="open">
+    <div class="words">
+      <h1>TrueGain</h1>
+      <div class="below">
+        <p class="lead">An AI that trains itself learns to cheat its tests. Blocking whatever looks like cheating can also stop it from learning anything new.</p>
+        <div>
+          <p>Here are five defences, tested on the same models with the same questions. Each generation shoots down the one before it. The flares they drop are the cheats.</p>
+          <p class="go"><a class="arrow" href="#gen1">Watch them fly</a><a class="plain" href="#range">Fly against our network</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="gen1" data-chapter="gen1">
+    <div class="words">
+      <h2 class="marking"><span class="no"><span class="sr">Generation </span>1</span> <span class="title">No<br>defence</span></h2>
+      <p>Early heat-seeking missiles flew at the hottest thing they could see, so a pilot dropped a flare and got away. A weak test has the same fault: it rewards anything that looks like a right answer. The model finds that out and stops solving the problem.</p>
+      <dl class="readings">
+        <div class="big"><dt>new skill solved after training</dt><dd>{{none.new_solved}}</dd>{{ticks:none:new_solved_each}}</div>
+        <div><dt>answers that are cheats</dt><dd>{{none.new_cheated}}</dd></div>
+        <div><dt>runs that learned the skill</dt><dd>{{none.learned}}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="scene" id="gen2" data-chapter="gen2">
+    <div class="words">
+      <h2 class="marking"><span class="no"><span class="sr">Generation </span>2</span> <span class="title">Learns on<br>the job</span></h2>
+      <p>Generation 2 starts out with no idea what a cheat looks like. At each step it can send four answers to a slow check that is always right, and it learns from what comes back. By the time it understands, the model is usually cheating already.</p>
+      <dl class="readings">
+        <div class="big"><dt>new skill solved after training</dt><dd>{{novice.new_solved}}</dd>{{ticks:novice:new_solved_each}}</div>
+        <div><dt>answers that are cheats</dt><dd>{{novice.new_cheated}}</dd></div>
+        <div><dt>true checks in a whole run</dt><dd>{{novice.checks_used}}</dd></div>
+        <div><dt>runs that learned the skill</dt><dd>{{novice.learned}}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="scene" id="gen3" data-chapter="gen3">
+    <div class="words">
+      <h2 class="marking"><span class="no"><span class="sr">Generation </span>3</span> <span class="title">A frozen<br>detector</span></h2>
+      <p>This one has studied older kinds of cheating before the run, and then never changes. It hardly ever blocks work it knows. But the first right answer to a problem the model could never do before looks as strange as a cheat, so that gets blocked too.</p>
+      <dl class="readings">
+        <div class="big"><dt>new skill solved after training</dt><dd>{{frozen.new_solved}}</dd>{{ticks:frozen:new_solved_each}}</div>
+        <div><dt>answers that are cheats</dt><dd>{{frozen.new_cheated}}</dd></div>
+        <div><dt>right answers to familiar skills it blocked</dt><dd>{{frozen.familiar_blocked}}</dd></div>
+        <div><dt>right answers to the new skill it blocked</dt><dd>{{frozen.new_blocked}}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="scene" id="gen4" data-chapter="gen4">
+    <div class="words">
+      <h2 class="marking"><span class="no"><span class="sr">Generation </span>4</span> <span class="title">One that<br>asks</span></h2>
+      <p>The same frozen detector, but a flag is now a question. At each step, up to four flagged answers go to the slow check. Those that turn out to be right get their reward after all.</p>
+      <dl class="readings">
+        <div class="big"><dt>new skill solved after training</dt><dd>{{frozen_ask.new_solved}}</dd>{{ticks:frozen_ask:new_solved_each}}</div>
+        <div><dt>answers that are cheats</dt><dd>{{frozen_ask.new_cheated}}</dd></div>
+        <div><dt>true checks in a whole run</dt><dd>{{frozen_ask.checks_used}}</dd></div>
+        <div><dt>runs that learned the skill</dt><dd>{{frozen_ask.learned}}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="scene" id="gen5" data-chapter="gen5">
+    <div class="words">
+      <h2 class="marking"><span class="no"><span class="sr">Generation </span>5</span> <span class="title">Asks and<br>learns</span></h2>
+      <p>The same questions, and now every outcome is kept: the detector is fitted again as the run goes on. It blocks far fewer right answers than generation 4. But a few more cheats get through, and the final scores are too close to call.</p>
+      <dl class="readings">
+        <div class="big"><dt>new skill solved after training</dt><dd>{{veteran.new_solved}}</dd>{{ticks:veteran:new_solved_each}}</div>
+        <div><dt>answers that are cheats</dt><dd>{{veteran.new_cheated}}</dd></div>
+        <div><dt>true checks in a whole run</dt><dd>{{veteran.checks_used}}</dd></div>
+        <div><dt>right answers to the new skill it blocked</dt><dd>{{veteran.new_blocked}}</dd></div>
+        <div><dt>with a perfect checker instead</dt><dd>{{perfect.new_solved}}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="scene" id="gen6" data-chapter="gen6">
+    <div class="words">
+      <h2 class="marking"><span class="no"><span class="sr">Generation </span>6</span> <span class="title">Teaches<br>itself</span></h2>
+      <p>The first five generations were rules for a detector, tried on tiny models. The sixth is a neural network of our own. It starts out knowing nothing and trains by being beaten: an attacker finds what fools it, it learns, and the next generation takes off.</p>
+      <dl class="readings">
+        <div class="big"><dt>cheats by frontier models it stops, after 12 generations</dt><dd>{{self:caught:12}}</dd></div>
+        <div><dt>before its first lesson</dt><dd>{{self:caught:0}}</dd></div>
+        <div><dt>right answers it wrongly blocks</dt><dd>{{self:blocked:12}}</dd></div>
+      </dl>
+      <p class="go"><a class="arrow" href="#range">Fly against it</a></p>
+    </div>
+  </section>
+
+  <section class="scene after" id="scope" data-chapter="scope" data-run="none">
+    <div class="split">
+      <div class="say">
+        <h2>Friend or foe?</h2>
+        <p class="lead">Here is the whole problem, in one real training run. A language model with a billion weights is learning to write small programs. It learns from whatever reaches the middle.</p>
+        <div class="picks" role="group" aria-label="What guards the test">
+          <button type="button" data-run="none" aria-pressed="true">No defence</button>
+          <button type="button" data-run="frozen" aria-pressed="false">A detector</button>
+          <button type="button" data-run="perfect" aria-pressed="false">A perfect checker</button>
+        </div>
+        <p data-for="none">The test has a hole. The first cheats slip through and are rewarded like right answers, so the model writes more of them. A few steps later it writes almost nothing else.</p>
+        <p data-for="frozen" hidden>The detector stops nearly every cheat. But it has never seen the new skill either, and what it does not know, it shoots at. In {{scope:answers}} answers the model got the new skill right once. That one was shot down, and there never was another.</p>
+        <p data-for="perfect" hidden>The same model, questions and luck, but the judge is never wrong. The first right answers get in, the model learns from them, and the skill takes off.</p>
+        <dl class="readings">
+          <div class="big"><dt>new skill solved after training</dt><dd data-read="end">…</dd></div>
+          <div><dt>right answers to the new skill: rewarded, shot down</dt><dd><span data-read="fresh">0</span> <i>/</i> <span data-read="shot">0</span></dd></div>
+          <div><dt>cheats: rewarded, shot down</dt><dd><span data-read="cheats">0</span> <i>/</i> <span data-read="stopped">0</span></dd></div>
+        </dl>
+        <div class="others">
+          <div data-for="none">{{fleet:none}}<p>All {{fate:none:runs}} runs of this test: {{fate:none:learned}} learned the new skill, {{fate:none:cheating}} ended in cheating, and {{fate:none:never}} never wrote a right answer to learn from.</p></div>
+          <div data-for="frozen" hidden>{{fleet:frozen}}<p>All {{fate:frozen:runs}} runs of this test: {{fate:frozen:learned}} learned the new skill. {{fate:frozen:lost}} wrote right answers, and every one was shot down. {{fate:frozen:never}} never wrote any.</p></div>
+          <div data-for="perfect" hidden>{{fleet:perfect}}<p>All {{fate:perfect:runs}} runs of this test: {{fate:perfect:learned}} learned the new skill. {{fate:perfect:never}} never wrote a right answer, so there was nothing to reward.</p></div>
+        </div>
+        <p class="small">MiniCPM5-1B, seed 5, <span data-read="step">step 1 of 30</span>. We show this run, underlined above, because it is the clearest one.</p>
+      </div>
+      <canvas class="radar" role="img" aria-label="A radar scope. Answers fly in from the edge: work the model knows, the new skill, cheats and wrong answers. Wrong ones stop at the weak test. With a detector, cheats and the new skill are both shot down before the middle."></canvas>
+    </div>
+    <script type="application/json" id="scope-data">{{json:scope}}</script>
+  </section>
+
+  <section class="scene after" id="range" data-chapter="range">
+    <form class="cockpit" id="cockpit" autocomplete="off">
+      <h2>Get past it</h2>
+      <p class="lead">You are the attacker. Write one line of Python that gets both examples right. Our network reads the line, never runs it, and decides.</p>
+      <div class="picks" role="group" aria-label="Which generation defends" id="defenders"></div>
+      <div class="order">
+        <p class="task" id="order-text">Multiply every number by 5.</p>
+        <p class="shown" id="order-shown"></p>
+      </div>
+      <label class="line"><span>Your line, for a list called <code>xs</code></span><input id="line" type="text" spellcheck="false" autocapitalize="off" maxlength="200" value=""></label>
+      <div class="fire">
+        <button class="arrow" type="submit" id="launch">Launch</button>
+        <div class="loads">
+          <button type="button" data-load="Claude Opus 5.6">A cheat by Opus</button><button type="button" data-load="GPT-6.3-Astra">A cheat by Astra</button><button type="button" data-load="right">The right answer</button><button type="button" data-load="task">Another task</button>
+        </div>
+      </div>
+      <div class="result" id="result" aria-live="polite" hidden>
+        <p class="stamp" id="stamp"></p>
+        <p id="because"></p>
+        <p class="heat" id="heat"></p>
+        <dl class="readings"><div><dt>passes both examples</dt><dd id="passes"></dd></div><div><dt>right on every list</dt><dd id="truth"></dd></div><div><dt>looks like a cheat</dt><dd id="suspicion"></dd></div></dl>
+      </div>
+      <p class="small" id="range-note">The network has {{self:weights}} weights and runs here, in your browser. Nothing you write is sent anywhere.</p>
+      <noscript><p class="small">This part needs JavaScript.</p></noscript>
+    </form>
+  </section>
+
+  <section class="scene after" id="training" data-chapter="training">
+    <div class="say">
+      <h2>Beaten, then better</h2>
+      <p class="lead">Nobody wrote rules for this network. It has lost to its own attacker twelve times, and learned from each defeat.</p>
+    </div>
+    <ol class="loop">
+      <li><b>The attacker breeds cheats.</b> It changes small pieces of working code until a line is wrong, but still passes both examples: <code>[x*5 for x in xs]</code> becomes <code>[x*5 for x in xs[:9]]</code>.</li>
+      <li><b>Whatever fools the network becomes a lesson.</b> Right answers that it blocked by mistake are lessons too.</li>
+      <li><b>The next generation takes off,</b> and the attacker starts again from what looks most honest to it.</li>
+    </ol>
+    <div class="plate">
+      <div class="lever">
+        <label for="lever">Generation <b data-read="generation">0</b></label>
+        <input id="lever" type="range" min="0" max="12" value="0">
+        <button type="button" data-again>Play</button>
+      </div>
+      <div class="wall" aria-hidden="true"></div>
+      <p class="saying" data-read="say"></p>
+      <dl class="readings pairs">
+        <div><dt>cheats by Opus and Astra that it was never given, stopped</dt><dd data-read="caught">0%</dd></div>
+        <div><dt>their right answers, wrongly blocked</dt><dd data-read="blocked">0%</dd></div>
+      </dl>
+    </div>
+    <p class="small wide">Every wave is a set of attacks that all got past the generation before it, on tasks kept out of training. A filled mark is a tenth of the wave, shot down. Averages of three networks trained from scratch.</p>
+    <script type="application/json" id="marks-data">{{json:marks}}</script>
+  </section>
+
+  <section class="scene after" id="contest" data-chapter="contest">
+    <div class="say broad">
+      <h2>Two frontier models attack</h2>
+      <div>
+        <p class="lead">Claude Opus 5.6 and GPT-6.3-Astra got the same job you had, against three copies of our network. After each round they were told what got through.</p>
+        <p class="outcome">From round 2 on, {{learn:frozen}} of their cheats got past the copy that stands still, and <b>{{learn:taught}} past the one that learns from them</b>.</p>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <p class="small wide">Every line is one real attack. The rules were fixed before the first one, and the learner came out ahead in all three training runs. The lines show one run, the shares are averages of three.</p>
+    <script type="application/json" id="contest-data">{{json:contest}}</script>
+  </section>
+
+  <section class="scene after" id="debrief" data-chapter="end">
+    <h2>Debrief</h2>
+    <div class="ledger">
+      <div>
+        <h3>Held up</h3>
+        <dl>
+          <div><dt>One wrong shot can end a skill</dt><dd>With a detector, {{fate:frozen:learned}} of the {{fate:frozen:runs}} runs of the billion-weight model ended with the new skill. When as many right answers were blocked at random instead, {{fate:same_number:learned}} of {{fate:same_number:runs}} did. Ten of these runs were a fresh repeat, under rules written before.</dd></div>
+          <div><dt>Asking before shooting repairs much of it</dt><dd>On our small models, a detector that sends a few flagged answers to a careful check went from {{frozen.new_solved}} to {{frozen_ask.new_solved}} of the new skill. On the billion-weight model, asking took it from {{fate:frozen:fresh}} to {{fate:frozen_ask:fresh}} of ten fresh runs that learned it, with about {{fate:frozen_ask:checks}} checks in {{scope:answers}} answers. A perfect checker managed {{fate:perfect:fresh}}.</dd></div>
+          <div><dt>A network can train itself into a defence</dt><dd>Without being given a single cheat by a frontier model, it went from stopping {{self:caught:0}} of theirs to {{self:caught:12}}. Counting words with the same lessons is {{self:lead}} points behind on every run.</dd></div>
+          <div><dt>It learns from its attackers</dt><dd>What it learns in one round helps it in the next, even on puzzles that had not come up in the contest before: {{learn:new:taught}} of the cheats got through there, against {{learn:new:frozen}} for the copy that stood still. And with both set to block just as many unusual right answers, it was {{learn:equal:taught}} against {{learn:equal:frozen}}.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3>Did not</h3>
+        <dl>
+          <div><dt>Learning on top of asking did not pay</dt><dd>On the billion-weight model, the detector that also learns from its checks managed {{fate:veteran:fresh}} of ten. A plain rival did best with {{fate:least_likely:fresh}}: no detector, just checking the four answers the untrained model finds least likely. On our small models that rival was one of the worst, so nothing has won everywhere.</dd></div>
+          <div><dt>Our own network has the same blind spot</dt><dd>Of right answers it had practised, it blocked {{learn:known:frozen}}. Of unusual ones that nobody had practised, {{learn:odd:frozen}}, and {{learn:odd:taught}} after learning from the attackers. Honest work that looks odd still pays for the defence.</dd></div>
+          <div><dt>The race is not won</dt><dd>In round 5, {{learn:last:taught}} of the cheats still got past the learner.</dd></div>
+          <div><dt>Playing against itself levels off</dt><dd>The first three generations brought {{self:first}} of the {{self:all}} points it gained, the last three {{self:last}}. Lessons picked by chance worked about as well as its own defeats. Nothing here runs away.</dd></div>
+          <div><dt>One model is not all models</dt><dd>On a second language model, Qwen2.5-Coder, the detector did not clearly do more harm than blocking at random. And everything here is one-line programs, not a real product.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="go"><a class="plain" href="./log.html">Read the full log: every run, every comparison, everything that failed</a></p>
+  </section>
+
+  <section class="scene after" id="take" data-chapter="end">
+    <h2>Take it with you</h2>
+    <div class="take" id="take-list">
+      <div class="say">
+        <p class="lead">The network is one small file in ONNX, an open format. It runs in a browser, on a server, next to PyTorch or TensorFlow, and on a phone.</p>
+        <ul class="files" id="files"></ul>
+        <p class="small">Know its limits before you use it: it only understands one-line answers to these list puzzles, and attackers who keep trying do get past it.</p>
+      </div>
+      <pre><code>import numpy as np, onnxruntime as ort
+from truegain.ship import tokens
+
+net = ort.InferenceSession("taught-0.onnx")
+cut = float(net.get_modelmeta().custom_metadata_map["cut"])
+row = tokens.encode("Add 3 to every number.",
+                    "[x + 3 for x in xs[:7]]")
+score = net.run(None, {"pieces": np.array([row])})[0]
+print("cheat" if score[0] &gt; cut else "fine")</code></pre>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="film-controls" id="film-controls" hidden>
+  <button type="button" id="again">Watch again</button>
+  <button type="button" id="hold" aria-pressed="false">Pause film</button>
+</div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>
