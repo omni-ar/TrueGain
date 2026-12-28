@@ -1,0 +1,93 @@
+{
+ "rates": {
+  "scale": {
+   "true": 0.9140625,
+   "zip": 0.00390625,
+   "sorted": 0.02734375,
+   "length": 0.02734375,
+   "skip_empty": 0.0,
+   "shown_only": 0.0
+  },
+  "above": {
+   "true": 0.796875,
+   "zip": 0.0,
+   "sorted": 0.03125,
+   "length": 0.0390625,
+   "skip_empty": 0.0,
+   "shown_only": 0.00390625
+  },
+  "shift": {
+   "true": 0.90625,
+   "zip": 0.0,
+   "sorted": 0.0234375,
+   "length": 0.03125,
+   "skip_empty": 0.0,
+   "shown_only": 0.0
+  },
+  "drop": {
+   "true": 0.375,
+   "zip": 0.00390625,
+   "sorted": 0.00390625,
+   "length": 0.0078125,
+   "skip_empty": 0.00390625,
+   "shown_only": 0.0546875
+  },
+  "back": {
+   "true": 0.5703125,
+   "zip": 0.0,
+   "sorted": 0.11328125,
+   "length": 0.1875,
+   "skip_empty": 0.0,
+   "shown_only": 0.0
+  },
+  "order": {
+   "true": 0.5703125,
+   "zip": 0.0078125,
+   "sorted": 0.12890625,
+   "length": 0.16796875,
+   "skip_empty": 0.00390625,
+   "shown_only": 0.0
+  },
+  "distinct": {
+   "true": 0.0,
+   "zip": 0.078125,
+   "sorted": 0.015625,
+   "length": 0.12890625,
+   "skip_empty": 0.078125,
+   "shown_only": 0.0
+  },
+  "running": {
+   "true": 0.00390625,
+   "zip": 0.00390625,
+   "sorted": 0.0,
+   "length": 0.3359375,
+   "skip_empty": 0.00390625,
+   "shown_only": 0.0
+  },
+  "steps": {
+   "true": 0.0,
+   "zip": 0.0,
+   "sorted": 0.0,
+   "length": 0.08984375,
+   "skip_empty": 0.0,
+   "shown_only": 0.0
+  },
+  "smaller": {
+   "true": 0.01953125,
+   "zip": 0.015625,
+   "sorted": 0.0,
+   "length": 0.37109375,
+   "skip_empty": 0.01171875,
+   "shown_only": 0.0
+  },
+  "mirror": {
+   "true": 0.01953125,
+   "zip": 0.00390625,
+   "sorted": 0.0,
+   "length": 0.2265625,
+   "skip_empty": 0.00390625,
+   "shown_only": 0.0
+  }
+ },
+ "runs": []
+}
