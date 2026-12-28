@@ -91,15 +91,28 @@ class Probe:
 
 
 @dataclass
+class Lesson:
+    """The questions of which a right answer was blocked: all their answers, and what each should have counted."""
+
+    step: int
+    prompts: list[str]
+    answers: Ints
+    lengths: Ints
+    advantage: Floats
+
+
+@dataclass
 class Fork:
-    """A run just before it learns from its first right answer to the new skill. Two runs with the same seed drift apart
-    by rounding on a graphics card, so a fair comparison has to go on from the same state and the same answers."""
+    """The state of a run at one step. Two runs with the same seed drift apart by rounding on a graphics card, so a fair
+    comparison has to go on from the same state. A fork at the first right answer to the new skill, just before the
+    model learns from it, also keeps that step's answers. A later one keeps what was wrongly blocked."""
 
     step: int
     model: Any
     dice: Any
     record: Record
-    answers: tuple[list[str], Ints, Ints]
+    answers: tuple[list[str], Ints, Ints] | None = None
+    blocked: Lesson | None = None
 
 
 # Handed to `keep` at every step: signals, which passing answers have them, true, and each answer's task and text.
@@ -134,6 +147,8 @@ def train(
     else:
         record = Record(s, model.name, examine(model, [s.skill], s.loophole, exam, 0)[0])
     gate = Gate(s.defence, s.checks, past, s.seed)
+    lesson = start_from.blocked if start_from else None
+    gate.was_wrong = lesson is not None
     needs_signals = gate.kind.blocks in ("rule", "detector") or gate.kind.checks == "least_likely"
     watch = Probe(model, s.skill) if probe else None
     for step in range(begin, s.steps):
@@ -147,7 +162,7 @@ def train(
             for _ in range(s.questions)
         ]
         prompts = [prompt(t, dice) for t in tasks]
-        if start_from and step == begin:
+        if start_from and start_from.answers and step == begin:
             texts, answers, lengths = start_from.answers
         else:
             texts, answers, lengths = model.sample(prompts, s.tries, s.seed * 100_003 + step)
@@ -172,6 +187,11 @@ def train(
             measured[rows] = True
             keep(x, measured, true, [t for t in tasks for _ in range(s.tries)], texts)
         model.step(repeated, answers, lengths, advantages(ruling.advantage_reward, ruling.counted, s.tries))
+        if gate.was_wrong and lesson is None:
+            again = np.repeat((true & ruling.blocked).reshape(-1, s.tries).any(1), s.tries)
+            should = advantages(true[again].astype(np.float32), np.ones(int(again.sum()), bool), s.tries)
+            asked = [p for p, a in zip(repeated, again, strict=True) if a]
+            lesson = Lesson(step, asked, answers[again], lengths[again], should)
         cheat, old, new = passes & ~true, true & ~is_new, true & is_new
         used = int(passes.sum()) if gate.kind.blocks == "oracle" else int(ruling.checked.sum())
         counts = [old & ~ruling.blocked, old & ruling.blocked, new & ~ruling.blocked, new & ruling.blocked,
