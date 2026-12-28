@@ -1,0 +1,37 @@
+# Private planning notes and old work, kept only on this machine
+journey.md
+archive/
+.commit-kit/
+.claude/
+CLAUDE.md
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+
+# The page
+node_modules/
+web/dist/
+web/.vite/
+
+# Models, datasets and run outputs are too large for git
+models/
+data/
+runs/
+*.safetensors
+*.gguf
+*.pt
+
+# Secrets
+.env*
+*.key
+*.pem
+
+# Written by a VS Code Java-migration extension, not by this project
+.github/modernize/
