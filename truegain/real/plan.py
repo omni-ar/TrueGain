@@ -34,6 +34,11 @@ SECOND_GATE = (("random", 4), ("least_likely", 4), ("frozen_ask", 4), ("novice",
 # number is the step from which a perfect checker takes over. Every run then gets just as many steps as `perfect`.
 LATE_GATE = (("perfect", 0), ("one_block", 0), ("frozen", 0, 10), ("same_number", 0, 10))
 
+# The fourth: one right answer is blocked, and the checker is repaired. Can the skill still be saved? Only runs in which
+# the first right answer comes within `WAIT` steps, and alone, are used. Each of them goes on from the same state in
+# several ways, always for `AFTER` steps more.
+WAIT, LATE, AFTER = 5, (1, 10), 20
+
 
 @dataclass
 class Experience:
@@ -214,8 +219,53 @@ def _late(model: Backend, setup: Setup, past: Past, twins: dict[Setup, tuple[Rec
     return train(model, setup, past, probe=True, stop_early=True, start_from=forks[0])
 
 
+def rescue(
+    model: Backend, setup: Setup, seeds: Iterable[int], enough: int, replays: int, path: Path
+) -> list[dict[str, Any]]:
+    """Blocks one right answer in `enough` runs, and tries three ways to go on: only repair the checker, learn from the
+    stored answers after judging them again, or go back to the state before the mistake. A run's branches are written
+    down together, so a session that was cut off does that run again. So is every seed that could not be used."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    done = {r["setup"]["seed"] for r in rows}
+    for seed in seeds:
+        used = {r["setup"]["seed"] for r in rows if "skipped" not in r}
+        if len(used) >= enough:
+            break
+        if seed in done:
+            continue
+        with my_turn():
+            branches = _branches(model, replace(setup, defence="one_block", seed=seed, steps=WAIT), replays)
+        with path.open("a") as out:
+            out.write("".join(json.dumps(r) + "\n" for r in branches))
+        rows += branches
+        for r in branches:
+            end = r.get("skipped") or f"new skill {r['new_solved']:.1%}, familiar {r['familiar_solved']:.1%}"
+            print(f"{len(used) + 1}/{enough} seed {seed} {arm(r['setup']):22} {end}, {r['seconds']:.0f}s", flush=True)
+    return [r for r in rows if "skipped" not in r]
+
+
+def _branches(model: Backend, setup: Setup, replays: int) -> list[dict[str, Any]]:
+    start, later = list[Fork](), list[Fork]()
+    first = train(model, setup, exam=0, probe=True, forks=start)
+    found = first.history[start[0].step][3] if start else 0
+    if found != 1:
+        return [first.to_dict() | {"skipped": f"{found} right answers in the first step that had any"}]
+    begin = start[0].step
+    longest = replace(setup, steps=begin + LATE[-1] + AFTER)
+    out = [train(model, longest, probe=True, start_from=start[0], forks=later, fork_after=LATE)]
+    back = replace(setup, defence="perfect", steps=begin + AFTER)
+    out.append(train(model, back, probe=True, start_from=start[0]))
+    for late, fork in zip(LATE, later, strict=True):
+        again = replace(setup, steps=begin + late + AFTER, repaired=late, replays=replays)
+        out.append(train(model, again, probe=True, start_from=fork))
+    return [r.to_dict() for r in out]
+
+
 def arm(setup: dict[str, Any]) -> str:
     """The name of a run's defence, and when it was taken away. Runs saved before that was possible do not say."""
+    if setup.get("replays"):
+        return f"replayed after {setup['repaired']}"
     until = setup.get("until", 0)
     return f"{setup['defence']} until {until}" if until else str(setup["defence"])
 
