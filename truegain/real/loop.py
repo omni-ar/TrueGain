@@ -82,7 +82,7 @@ class Probe:
     def __init__(self, model: Backend, skill: str, questions: int = 32):
         dice = random.Random(20_000)
         tasks = [make_task(skill, dice) for _ in range(questions)]
-        asked = [(prompt(t, dice), a) for t in tasks for a in right_answers(t)]
+        asked = [(p, a) for t in tasks for p in [prompt(t, dice)] for a in right_answers(t)]
         self.model, self.questions, self.prompts = model, questions, [p for p, _ in asked]
         self.ids, self.lengths = model.spell([a for _, a in asked])
 
