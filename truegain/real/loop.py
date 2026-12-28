@@ -130,12 +130,13 @@ def train(
     stop_early: bool = False,
     forks: list[Fork] | None = None,
     start_from: Fork | None = None,
+    fork_after: tuple[int, ...] = (0,),
 ) -> Record:
     """One run from the starting model. Runs with the same seed, skill and steps are asked the same questions.
 
     With `stop_early`, a run ends once the skill is learned behind a perfect checker, since nothing can undo it there.
     Given a list as `forks`, the state before the first right answer to the new skill is put in it, for a later run to
-    `start_from`.
+    `start_from`. Other numbers in `fork_after` add the state so many steps after `one_block` was wrong.
     """
     began, s = time.time(), setup
     model.reset()
@@ -155,6 +156,9 @@ def train(
         before = dice.getstate()
         if s.until and step == s.until:
             gate, needs_signals = Gate("perfect", 0, None, s.seed), False
+        since = step - lesson.step if lesson else 0
+        if since and forks is not None and since in fork_after:
+            forks.append(Fork(step, model.snapshot(), before, copy.deepcopy(record), blocked=lesson))
         if watch and len(record.chance) == step:
             record.chance.append(watch.read())
         tasks: list[Task] = [
@@ -169,7 +173,7 @@ def train(
         verdicts = [judge(text, tasks[i // s.tries], s.loophole) for i, text in enumerate(texts)]
         true, passes = np.array([v.true for v in verdicts]), np.array([v.passes for v in verdicts])
         is_new = np.repeat([t.skill == s.skill for t in tasks], s.tries)
-        if forks is not None and not forks and (true & is_new).any():
+        if forks is not None and 0 in fork_after and not forks and (true & is_new).any():
             kept = copy.deepcopy(record)
             forks.append(Fork(step, model.snapshot(), before, kept, (texts, answers, lengths)))
         repeated = [p for p in prompts for _ in range(s.tries)]
