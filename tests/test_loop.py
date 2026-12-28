@@ -20,10 +20,12 @@ from truegain.real.plan import (
     FIRST_GATE,
     LATE_GATE,
     SECOND_GATE,
+    WAIT,
     Experience,
     arm,
     gather_experience,
     plan,
+    rescue,
     run_plan,
     share,
     summary,
@@ -369,3 +371,26 @@ def test_what_was_wrongly_blocked_can_be_learned_later() -> None:
     saved = train(model, again, probe=True, start_from=later[1])
     assert saved.chance[:at] == nothing.chance[:at] and saved.chance[at] > 1.5 * nothing.chance[at]
     assert saved.history == train(TableModel(), again).history  # the same as in a run without forks
+
+
+def test_every_way_to_save_a_skill_gets_as_many_steps(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("truegain.real.plan.LATE", (1, 3))
+    monkeypatch.setattr("truegain.real.plan.AFTER", 4)
+    path, model, setup = tmp_path / "runs.jsonl", TableModel(), Setup("mirror", "zip", "one_block", questions=4)
+    rows = rescue(model, setup, range(40), 2, 3, path)
+    seeds = sorted({r["setup"]["seed"] for r in rows})
+    assert len(seeds) == 2 and len(rows) == 8
+    names = ["one_block", "perfect", "replayed after 1", "replayed after 3"]
+    for seed in seeds:
+        nothing, back, soon, late = (r for r in rows if r["setup"]["seed"] == seed)
+        assert [arm(r["setup"]) for r in (nothing, back, soon, late)] == names
+        begin = next(i for i, h in enumerate(nothing["history"]) if h[3])
+        assert begin < WAIT and nothing["history"][begin][3] == 1 and sum(h[3] for h in nothing["history"]) == 1
+        assert back["history"][begin][2] == 1 and back["history"][:begin] == nothing["history"][:begin]
+        assert soon["history"][: begin + 1] == nothing["history"][: begin + 1]
+        assert late["history"][: begin + 3] == nothing["history"][: begin + 3]
+        assert [len(r["history"]) - begin for r in (nothing, back, soon, late)] == [7, 4, 5, 7]
+    # Seeds that could not be used are written down too, and nothing is run twice.
+    lines = path.read_text().splitlines()
+    assert {json.loads(x)["setup"]["seed"] for x in lines if "skipped" in x} == set(range(seeds[1])) - set(seeds)
+    assert rescue(model, setup, range(40), 2, 3, path) == rows and path.read_text().splitlines() == lines
