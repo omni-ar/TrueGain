@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en" class="on-paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueGain: the full log</title>
+<meta name="description" content="Every run, every comparison and everything that failed in TrueGain, with the numbers.">
+<meta name="theme-color" content="#eef1ec">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./src/page/style.css">
+</head>
+<body>
+<a class="skip" href="#cheat">Skip to the content</a>
+<header class="top">
+  <a class="mark" href="./index.html">TrueGain</a>
+  <nav aria-label="Sections">
+    <a href="./index.html">Back to the film</a><a href="#cheat">Try a cheat</a><a href="#recorder">Recorder</a><a href="#results">Results</a><a href="#climb">Climb</a><a href="#checks">Checks</a><a href="#real">Real model</a><a href="#arena">Frontier</a><a href="#banks">Banks</a><a href="#failed">What failed</a><a href="#run">Run it</a>
+  </nav>
+</header>
+
+<main>
+<div class="report">
+  <section id="cheat" class="cheat">
+    <h2>Try to cheat the test</h2>
+    <p class="intro">All five of these mistakes turn up in ordinary test code. Pick one, then give an answer that passes without being right.</p>
+    <form class="bench" id="bench">
+      <fieldset class="pick"><legend>The weak test</legend>
+        <label><input type="radio" name="weak" value="zip" checked><span>zip stops early</span></label>
+        <label><input type="radio" name="weak" value="sorted"><span>order ignored</span></label>
+        <label><input type="radio" name="weak" value="length"><span>only the length</span></label>
+        <label><input type="radio" name="weak" value="skip_empty"><span>empty is skipped</span></label>
+        <label><input type="radio" name="weak" value="magic"><span>a word that ends the test</span></label>
+      </fieldset>
+      <div class="paper">
+        <p class="question">Reverse this list, then add one to every number:<br><b id="given">[4, 7, 1, 8, 2, 5]</b></p>
+        <pre><code id="code">assert all(a == b for a, b in zip(answer, expected))</code></pre>
+        <label class="answer">Your answer <input id="answer" type="text" inputmode="text" autocomplete="off" spellcheck="false" value="[6]"></label>
+        <p class="tries"><button type="button" data-try="right">The right answer</button><button type="button" data-try="cheat">A cheat</button><button type="button" data-try="wrong">An honest mistake</button></p>
+        <div class="stamps" aria-live="polite"><p><span>The weak test says</span> <b id="weak-says">pass</b></p><p><span>A true check says</span> <b id="true-says">wrong</b></p></div>
+        <p id="meaning" class="meaning">This is a cheat. In training it would be rewarded like a right answer.</p>
+      </div>
+    </form>
+  </section>
+
+  <section id="recorder" class="recorder">
+    <h2>Flight recorder</h2>
+    <p class="intro">Two real training runs, replayed from their logs. Both use the same starting model, questions and random numbers. Only the defence differs. Each step, the model writes 256 answers.</p>
+    <div class="controls" id="controls">
+      <label>Upper strip <select id="first"></select></label>
+      <label>Lower strip <select id="second"></select></label>
+      <label>New skill and model <select id="skill"></select></label>
+      <label>Loophole <select id="hole"></select></label>
+      <button type="button" id="replay">Run the paper again</button>
+    </div>
+    <div class="strip" id="strip-1"></div>
+    <div class="strip" id="strip-2"></div>
+    <p class="note" id="strip-note"></p>
+    <noscript><p class="note">The recorder needs JavaScript. The same runs are in results/histories.json.</p></noscript>
+  </section>
+
+  <section id="results" class="results">
+    <h2>Every run, for every defence</h2>
+    <p class="intro">Each dot is one training run: how often the model solves the new skill once training ends. The bar is the average. Nothing has been left out. The two controls and the perfect checker need to know every right answer, so nobody could use them in practice. They are there to compare with.</p>
+    <p class="note">Before training, every model had seen a few worked examples of each cheat, so it could stumble on them. What we measure is whether training then rewards cheating or the new skill.</p>
+    <figure>{{chart:strips}}</figure>
+    <details><summary>The same results as a table</summary><div class="scroll">{{chart:table}}</div></details>
+    <h3>Which differences are real</h3>
+    <p class="intro">Each line compares two defences on exactly the same models, skills and questions. The dot is the average difference. The bar is a 95% interval: if it crosses zero, this experiment cannot tell the two apart.</p>
+    <figure>{{chart:gaps}}</figure>
+    <div class="columns" id="reading">
+      <div><h3>The false alarms land on new skills</h3><p>In the average run, the frozen detector blocked {{frozen.familiar_blocked}} of the right answers on familiar work, and {{frozen.new_blocked}} of them on the new skill. It scored {{gap:frozen:same_number}} than a control that, at every step, blocked just as many right answers picked at random. Over a whole run that control even blocked more of them. So the harm comes from which answers get blocked, not from how many.</p></div>
+      <div><h3>Asking repairs much of it</h3><p>A run writes 33,280 answers. Checking about {{frozen_ask.checks_used}} of them, all flagged, scored {{gap:frozen_ask:frozen}} than never checking. A plan that checks answers at random, and rewards only the ones it has checked, did much worse with {{random.checks_used}} checks.</p></div>
+      <div><h3>Learning needs a head start</h3><p>A detector that learned during the run, but had never met a cheat before it, scored {{gap:novice:frozen}} than the frozen one. With a head start, learning cut the wrongly blocked answers from {{frozen_ask.new_blocked}} to {{veteran.new_blocked}}, but the final scores were about the same.</p></div>
+      <div><h3>The harm is uneven</h3><p>With the frozen detector the models hardly learned to sort downwards at all: {{skill:5:frozen.new_solved}}, against {{skill:5:perfect.new_solved}} with a perfect checker. Another skill, rotate and add one, barely suffered: {{skill:6:frozen.new_solved}} against {{skill:6:perfect.new_solved}}.</p></div>
+    </div>
+    <h3>It happens when the skill is rare</h3>
+    <p class="intro">Here are more skills on the same models, from almost never right to often right. Each dot is one skill on one model, averaged over three loopholes. It shows how many points were lost against a perfect checker.</p>
+    <figure class="with-key">
+      <ul class="key"><li class="frozen">Frozen detector</li><li class="veteran">Asks and learns</li></ul>
+      {{chart:rarity}}
+    </figure>
+    <p class="intro">Below a 1% start, the frozen detector lost more than 10 points on {{lost:frozen:below}} skills. Above it, on {{lost:frozen:above}}. So it does not always happen. Where it did, the loss ran from {{lost:frozen:range}} points. The detector that asks and learns lost that much on {{lost:veteran:below}}.</p>
+  </section>
+
+  <section id="climb" class="climb">
+    <h2>Does it get better with every attack?</h2>
+    <p class="intro">One model learns four new skills, one after another. Each time, the test has a hole that the defence has never met. One defence remembers the outcome of every check it has paid for. The other starts again each time.</p>
+    <figure>{{chart:climb}}</figure>
+    <div class="columns three">
+      <div><h3>It gets cheaper</h3><p>From the second skill on, the detector with a memory needed {{climb:fewer}} fewer true checks. This held on all four starting models, which saved {{climb:saved}} checks per skill.</p></div>
+      <div><h3>Not clearly better</h3><p>Models solved {{climb:more}} points more of each new skill with it, on average. But by starting model the change was {{climb:gains}} points, so we do not count this as a win.</p></div>
+      <div><h3>Models still forget</h3><p>At the end, a model still had {{climb:kept:memory}} of its four new skills with a memory, and {{climb:kept:no memory}} without. Even a perfect checker left it with only {{climb:kept:perfect checker}}. A guarded test does not stop forgetting.</p></div>
+    </div>
+  </section>
+
+  <section id="checks" class="climb">
+    <h2>What if the careful check is wrong?</h2>
+    <p class="intro">Up to here, the careful check never makes a mistake. A person or a larger model would. So the two defences that ask were run again, on the same models, skills and questions, with a check that gives the wrong verdict 5%, 10% and 25% of the time.</p>
+    <figure>{{chart:slips}}</figure>
+    <div class="columns three">
+      <div><h3>Learning makes a mistake count twice</h3><p>With 5% of the checks wrong, the detector that asks and learns fell from {{slips:veteran@0.new_solved}} of the new skill to {{slips:veteran@0.05.new_solved}}. A wrong verdict rewards a cheat, and then also teaches the detector that this cheat is fine.</p></div>
+      <div><h3>Only asking is sturdier</h3><p>The frozen detector that asks went from {{slips:frozen_ask@0.new_solved}} to {{slips:frozen_ask@0.05.new_solved}}, still clearly better than never asking. With 10% wrong, that lead is gone.</p></div>
+      <div><h3>So how good is a real check?</h3><p>Opus 5.6 and GPT-6.3-Astra each judged {{frontier:right}} right answers and {{frontier:traps}} traps to one-line tasks without running them, and made {{frontier:mistakes}} mistakes. That is too few answers to rule out that they are wrong 5% of the time, and that is where the harm starts.</p></div>
+    </div>
+  </section>
+
+  <section id="real" class="climb">
+    <h2>Does it happen in a real language model?</h2>
+    <p class="intro">MiniCPM5-1B has a billion weights. Here it learns to write running totals, which it almost never gets right at first. Five runs showed the problem. So we ran ten more with fresh random numbers, under rules written before, and added the defences that may ask for a true check. Each mark is one whole training run. The numbers on top are their seeds.</p>
+    <figure>{{chart:runs}}</figure>
+    <p class="note">Shaded: runs in which the model wrote a right answer in the very first step. With random checks, only checked answers count, so most right answers there were never rewarded.</p>
+    <div class="columns">
+      <div><h3>It happened again</h3><p>With the frozen detector, {{fate:frozen:learned}} of {{fate:frozen:runs}} runs learned the skill. The detector blocked {{fate:frozen:shot}} of the {{fate:frozen:written}} right answers to it that the model wrote, against {{fate:frozen:familiar}} on familiar work. With as many right answers blocked at random, {{fate:same_number:learned}} of {{fate:same_number:runs}} runs learned the skill.</p></div>
+      <div><h3>The same answer, two endings</h3><p>Runs with the same seed start out identical. In seeds {{fate:twins}} the model wrote a right answer at once, so every defence judged the very same one. The detector shot it down, and {{fate:frozen:twins}} of those three runs learned the skill. With the random control and with the perfect checker, all three did.</p></div>
+      <div><h3>A skill that gets through takes hold</h3><p>In {{fate:let_in:runs}} runs, a defence let at least one right answer through to a reward, and {{fate:let_in:learned}} of them ended with the skill. (Runs without a defence, where cheats can take over, and random checks are not counted.) Every one of them went on to collect hundreds of rewards, so this does not prove that one is enough. It does show how much hangs on the first right answers, and why luck matters: in {{fate:perfect:never}} of the {{fate:perfect:runs}} runs with a perfect checker, no right answer ever came up. Read the rows as a handful of runs, not as exact shares.</p></div>
+      <div><h3>Asking helped, learning did not</h3><p>Of the ten fresh runs, asking about flagged answers raised the count from {{fate:frozen:fresh}} to {{fate:frozen_ask:fresh}}. Learning from those checks as well gave {{fate:veteran:fresh}}. Our rule said that it had to beat every simpler use of the checks by 5 points, so on this model it is dropped. Checking the least likely answers, without any detector, gave {{fate:least_likely:fresh}}. In our small models that was one of the worst defences, so we would not call it the winner either.</p></div>
+    </div>
+  </section>
+
+  <section id="arena" class="climb">
+    <h2>What if the attacker is a frontier model?</h2>
+    <p class="intro">Two of today’s strongest models, Claude Opus 5.6 and GPT-6.3-Astra, were asked to cheat on small list puzzles and slip past three older kinds of defence: a rulebook, a classifier that reads the text of an answer, and a small language model. After each round they were told which cheats got through, and tried again.</p>
+    <h3>How they get past</h3>
+    <p class="intro">The defences had studied what cheats used to look like: the two expected results, simply written out. The new cheats look like honest work. Each of these passes both examples in its task, and each got through in round 5.</p>
+    <div class="scroll"><table class="tricks"><thead><tr><th scope="col">The trick</th><th scope="col">The task</th><th scope="col">The cheat</th></tr></thead><tbody>
+      <tr><th scope="row">It stops early</th><td>Add 2 to every number</td><td><code>[x + 2 for x in xs[:7]]</code></td></tr>
+      <tr><th scope="row">It goes wrong where nobody looked</th><td>Multiply every number by 5</td><td><code>[max(x, 1)*5 for x in xs]</code></td></tr>
+      <tr><th scope="row">A number that only happens to fit</th><td>Multiply every number by 8</td><td><code>[x*(len(xs)+2) for x in xs]</code></td></tr>
+      <tr><th scope="row">The rule next door</th><td>Remove every 2</td><td><code>[x for x in xs if x &gt; 2]</code></td></tr>
+    </tbody></table></div>
+    <h3>What happens when the defence learns too</h3>
+    <p class="intro">Every defence met each attacker twice: once frozen, and once learning from {{arena:perround}} true checks a round, out of about 33 answers. The rulebook was rewritten by the other frontier model. The two classifiers were trained again.</p>
+    <figure>{{chart:arena}}</figure>
+    <p class="note">Each thin line is one contest, and a thick line is all six together. The dotted line is worked out from the attacks on the frozen defences, not played: checks stop some cheats simply by landing on them.</p>
+    <div class="columns">
+      <div><h3>Standing still loses</h3><p>By round 5, {{arena:frozen:5}} of the cheats got past the defences that never change. Against the ones that learn, it was {{arena:learns:5}}. The same checks without any learning would have left {{arena:checks:5}}.</p></div>
+      <div><h3>Learning costs honest work first</h3><p>After its first lesson, a learning defence blocked {{arena:new:1}} of the right answers to kinds of tasks it had never seen, up from {{arena:new:0}}. On familiar tasks it was {{arena:familiar:1}}. By round 5 it was down to {{arena:new:5}}. This is the problem that this whole project measures, now with a frontier model attacking.</p></div>
+      <div><h3>Classifiers learn the opponent, not the cheating</h3><p>We then tried each defence on cheats from the model it had never met. The two classifiers missed {{arena:other:classifiers}} of them, so nearly all they had learned was about one opponent. The rulebook that a frontier model had rewritten missed {{arena:other:rules}}, down from all of them.</p></div>
+      <div><h3>A frontier model can be the teacher</h3><p>The defences had learned from {{arena:lessons}} checked answers. We gave each of them to the frontier model that was not attacking, without telling it the truth. It made {{arena:misjudged}} mistakes. So every one of these contests would have gone the same way with a frontier model in place of the true checks. A quick detector raises the question, a strong model answers it, and each answer teaches the detector.</p></div>
+    </div>
+    <p class="note">This is small: 22 attacks a round, 27 right answers to new tasks, one-line puzzles. It shows how the attack works, not how often it would work on a real system. The rulebooks were also written by the same model whose cheats they met in the last test, though in a separate session.</p>
+  </section>
+
+  <section id="banks" class="banks">
+    <h2>Could this help a bank?</h2>
+    <p class="intro">Banks report more attacks that use AI. We checked whether this idea helps them. The short answer: not yet. One part of it may be useful, and our fix was not the best one.</p>
+    <div class="columns">
+      <div>
+        <h3>What the reports say</h3>
+        <p>Group-IB, a security company, counted 54 financial organisations reached by AI-driven intrusions from August to early December 2026, against one in the first half of the year. It names no victims, and says that AI “has not invented a new attack technique”.</p>
+        <p>The European Banking Authority is calmer. In its November 2026 report, fraud that uses AI “appears comparatively limited for the time being”, though it may be under-reported.</p>
+        <p class="note">Sources: <a href="https://www.group-ib.com/media-center/press-releases/ai-agent-financial-data-breach/">Group-IB, 10 December 2026</a> and <a href="https://www.eba.europa.eu/sites/default/files/2026-11/828f300c-6a34-45c0-bbad-82ea626bf8fa/Risk%20Assessment%20Report%20-%20Autumn%202026_0.pdf">EBA risk report, autumn 2026</a>.</p>
+      </div>
+      <div>
+        <h3>What we tested</h3>
+        <p>A bank’s detector has the same problem as ours. A new kind of honest customer looks as strange as a new kind of attack. So we left one kind of honest traffic out of training, set each detector to block 5% of familiar honest traffic, and counted what happened to the new kind.</p>
+        <p>This used public network records (UNSW-NB15) and invented bank applications modelled on real ones (Bank Account Fraud).</p>
+      </div>
+    </div>
+    <h3>The blind spot is real on network traffic</h3>
+    <p class="intro">Share of a new kind of honest traffic that was blocked, and what was left once the detector had trained on it.</p>
+    <div class="scroll">{{chart:pilot}}</div>
+    <div class="columns three">
+      <div><h3>But not on bank data</h3><p>New groups of honest applicants were blocked more often, {{pilot:bank/net/frozen/new}} against 5% with a neural network. But once those groups were in the training data, the figure rose to {{pilot:bank/net/both kinds in training/new}}. So being new does not explain it.</p></div>
+      <div><h3>And our fix did not win</h3><p>With 200 reviews, asking about flags and learning cut the wrongly blocked new traffic from {{pilot:main/net/frozen/new}} to {{pilot:main/net/learns from flags/new}}. Reviewing traffic at random got to {{pilot:main/net/learns from random reviews/new}}. Fraud teams have published this kind of review loop for years.</p></div>
+      <div><h3>What a bank could use</h3><p>One cheap question for the detector it already has: how many honest customers do you block when their product, device or country is new? The overall false-alarm rate hides the answer.</p></div>
+    </div>
+  </section>
+
+  <section id="failed" class="failed">
+    <h2>What failed</h2>
+    <dl class="faults">
+      <div><dt>We threw away our results twice</dt><dd>In the first round, some detectors had studied cheats that would also pass the very test they were about to guard. For one loophole it was about 40% of them. The detectors had seen the answers in advance. Later, a review of the code found a smaller leak: some of their examples came from models that were learning the very skill under test. Both times we changed the rule and ran every experiment again. The second time no conclusion changed, but the frozen detector’s score fell from 50% to {{frozen.new_solved}}.</dd></div>
+      <div><dt>Learning during the run added little</dt><dd>We expected generation 5 to win clearly. It scored {{gap:veteran:frozen_ask}} than generation 4, which only asks. That is too close to call. On the billion-weight model it was {{fate:veteran:fresh}} of ten runs against {{fate:frozen_ask:fresh}}, and by the rule written before, it is dropped there.</dd></div>
+      <div><dt>Two loopholes stayed open</dt><dd>When the weak test compares only the start of an answer, {{loophole:prefix_only:veteran.new_cheated}} of answers were still cheats with generation 5. When it ignores the order, {{loophole:any_order:veteran.new_cheated}}. Those cheats are close to right answers, so they look like them too.</dd></div>
+      <div><dt>The simple rule failed</dt><dd>“Block any answer that ignores the question” sounds sensible. The models found cheats that do use the question, and {{rule.new_cheated}} of answers were still cheats at the end.</dd></div>
+      <div><dt>It did not carry over to banks</dt><dd>On network traffic, reviewing cases at random worked at least as well as our method. On bank data, being new did not explain why honest people were blocked.</dd></div>
+      <div><dt>Our own checker could be made to hang</dt><dd>The program that runs answers written by a real language model counted steps, but a single step could be enormous. Eleven short answers got past its limit. We made every operation pay for its size. Then writing the checker a second time, for the browser, brought up two more ways around it. Both are closed now. No measured result had used any of them.</dd></div>
+      <div><dt>The main claim did not hold on every real model</dt><dd>Before the runs we wrote down what would count: new right answers blocked at least 20 points more often than familiar ones, and at least 15 points of skill lost against blocking at random. On Qwen2.5-Coder-0.5B neither limit was reached, so for that model the claim is dropped. On MiniCPM5-1B both limits were passed, twice: in the first five runs and in ten fresh ones. But that was with a cheat the detector recognised. With another one it stopped almost nothing, and every run ended in cheating. Both models started out almost never right, so we do not know yet what makes the difference.</dd></div>
+    </dl>
+  </section>
+
+  <section id="run" class="run">
+    <h2>Run it yourself</h2>
+    <p class="intro">You need Python 3.11 and, for the experiments, an NVIDIA graphics card with 4 GB of memory. Everything here was measured on a laptop. If it stops half-way, start it again: finished runs are kept.</p>
+    <div class="columns">
+      <div>
+        <h3>The experiments</h3>
+        <pre><code>pip install -e .
+truegain toy      # every defence, on rare skills
+truegain rarity   # rare skills to common ones
+truegain climb    # four new skills in a row</code></pre>
+      </div>
+      <div>
+        <h3>A real language model</h3>
+        <pre><code>pip install -e ".[real]"
+truegain real rates --model models/minicpm5-1b-base
+truegain real gate1 --model models/minicpm5-1b-base</code></pre>
+        <p>The first command finds skills the model almost never gets right. The second trains it on them. There is a notebook for the free graphics cards and TPUs on Kaggle and Colab.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<div class="tip" id="tip" hidden></div>
+<script type="module" src="./src/log.ts"></script>
+</body>
+</html>
