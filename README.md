@@ -21,7 +21,7 @@
 
 ## Try it
 
-The website is a film of fighter jets that turns into a cockpit. You write a cheat, the network decides in your browser, and the jets fly the result.
+**Live at [true-gain.vercel.app](https://true-gain.vercel.app/).** The website is a film of fighter jets that turns into a cockpit. You write a cheat, the network decides in your browser, and the jets fly the result.
 
 | ![The cockpit: a visitor's cheat is shot down](pictures/cockpit.webp) | ![A real training run as a radar scope](pictures/scope.webp) |
 |---|---|
