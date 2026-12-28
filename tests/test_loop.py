@@ -351,3 +351,21 @@ def test_the_probe_reads_the_chance_of_a_right_answer_and_changes_nothing() -> N
     assert plain.history == watched.history and not plain.chance
     assert len(watched.chance) == 6 and watched.chance[0] == pytest.approx(0.02, rel=1e-3)
     assert watched.chance[-1] > watched.chance[0]
+
+
+def test_what_was_wrongly_blocked_can_be_learned_later() -> None:
+    s, start, later = Setup("mirror", "zip", "one_block", steps=9, seed=5, questions=16), list[Fork](), list[Fork]()
+    model = TableModel()
+    nothing = train(model, s, forks=start, probe=True)
+    begin = start[0].step
+    assert train(model, s, probe=True, start_from=start[0], forks=later, fork_after=(1, 3)).history == nothing.history
+    assert [f.step - begin for f in later] == [1, 3]
+    lesson = later[1].blocked
+    assert lesson and lesson.step == begin and len(lesson.prompts) % 8 == 0
+    assert (lesson.advantage > 0).sum() == nothing.history[begin][3] > 0 and abs(lesson.advantage.sum()) < 1e-5
+    # It is wrong only once, also in a run that goes on from a later state.
+    assert train(model, s, probe=True, start_from=later[1]).history == nothing.history
+    at, again = begin + 3, replace(s, repaired=3, replays=4)
+    saved = train(model, again, probe=True, start_from=later[1])
+    assert saved.chance[:at] == nothing.chance[:at] and saved.chance[at] > 1.5 * nothing.chance[at]
+    assert saved.history == train(TableModel(), again).history  # the same as in a run without forks
