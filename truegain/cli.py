@@ -75,6 +75,7 @@ def run_real(args: argparse.Namespace) -> None:
     """Rates first, then experience, then the runs. Each part is saved, so a cut-off session carries on."""
     from .real import plan
     from .real.backend import Backend
+    from .real.loop import Setup
     from .turns import my_turn
 
     folder = Path(args.model)
@@ -107,6 +108,13 @@ def run_real(args: argparse.Namespace) -> None:
     skills = args.skills or plan.usable_skills(rates)
     print("new skills in this test:", ", ".join(skills) or "none are in the usable range", flush=True)
     if args.part == "rates" or not skills:
+        return
+    if args.part == "rescue":
+        check_settings(out / "settings.json", {"skill": skills[0], "replays": args.replays, "rules": plan.RULES})
+        seeds = range(args.first_seed, args.first_seed + args.seeds)
+        setup = Setup(skills[0], args.loopholes[0], "one_block")
+        rows = plan.rescue(model, setup, seeds, args.enough, args.replays, out / "runs.jsonl")
+        summary_file.write_text(json.dumps(plan.summary(rows), indent=1) + "\n")
         return
     if len(skills) < 2:
         raise SystemExit("The detector must have seen another new skill, so at least two are needed.")
@@ -148,7 +156,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     climb = commands.add_parser("climb", help="one model, several new skills in a row, a new loophole each time")
     climb.add_argument("--climbers", type=int, default=20)
     real = commands.add_parser("real", help="the same questions on an open language model")
-    real.add_argument("part", choices=("rates", "gate1", "gate2", "late"))
+    real.add_argument("part", choices=("rates", "gate1", "gate2", "late", "rescue"))
     real.add_argument("--model", required=True, help="folder with the model's files")
     real.add_argument("--engine", choices=("gpu", "tpu"), default="gpu")
     real.add_argument("--skills", nargs="*", help="new skills to use (default: those the model rarely gets right)")
@@ -157,6 +165,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     real.add_argument("--seeds", type=int, default=5)
     real.add_argument("--first-seed", type=int, default=0, help="for a second test on seeds that were never used")
     real.add_argument("--steps", type=int, default=30)
+    real.add_argument("--enough", type=int, default=12, help="rescue: stop after this many seeds that could be used")
+    real.add_argument("--replays", type=int, default=1, help="rescue: how often stored answers are learned from")
     real.add_argument("--out", default="runs/real")
     judge = commands.add_parser("ask", help="ask a hosted model, such as Kimi K, about flagged answers")
     judge.add_argument("--runs", required=True, help="a runs.jsonl file from `truegain real`")
