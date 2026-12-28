@@ -1,0 +1,2 @@
+# The .gitignore of the repository leaves out every folder named models. The published ones belong to the page.
+!public/models/
