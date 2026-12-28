@@ -1,3 +1,5 @@
+import { json } from './network';
+
 interface RunLog { right: number[]; blocked: number[]; cheats: number[]; checks: number; solved: number }
 interface Logs { steps: number; answers: number; pairs: { skill: string; start: number }[]; loopholes: string[]; defences: string[]; opens_on: [pair: number, loophole: number]; runs: Record<string, RunLog> }
 type Track = 'right' | 'blocked' | 'cheats';
@@ -65,7 +67,7 @@ class Strip {
 }
 
 export async function recorder(calm: boolean): Promise<void> {
-  const url = new URL('../../../results/histories.json', import.meta.url), logs = (await (await fetch(url)).json()) as Logs;
+  const url = new URL('../../../results/histories.json', import.meta.url), logs = await json<Logs>(url);
   const pick = (id: string): HTMLSelectElement => document.getElementById(id) as HTMLSelectElement;
   const fill = (id: string, names: string[], chosen: number): void => pick(id).replaceChildren(...names.map((n, i) => new Option(n, String(i), i === chosen, i === chosen)));
   const titles = logs.defences.map((d) => NAMES[d] ?? d);
