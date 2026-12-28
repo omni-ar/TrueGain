@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "truegain"
+version = "0.1.0"
+description = "Stops an AI from cheating its tests without stopping it from learning new skills."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = ["torch>=2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "mypy"]
+real = ["transformers>=5", "safetensors", "numpy"]
+tpu = ["jax", "transformers>=5", "safetensors", "numpy"]
+pilot = ["scikit-learn", "pandas", "pyarrow", "threadpoolctl"]
+ship = ["onnx>=1.20", "onnxscript>=0.5", "onnxruntime>=1.22", "numpy", "fastapi>=0.115", "uvicorn>=0.30", "httpx2"]
+
+[project.scripts]
+truegain = "truegain.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["truegain*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["archive", "web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF", "SIM"]
+ignore = ["RUF003"]
+
+[tool.mypy]
+strict = true
+files = ["truegain", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime.*", "tensorflow.*"]
+ignore_missing_imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_jax.py" = ["E402"]
+"tests/test_engines.py" = ["E402"]
+"tests/test_ship.py" = ["E402"]
+"notebooks/*.ipynb" = ["E402"]
