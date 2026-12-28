@@ -51,6 +51,7 @@ export async function range(calm: boolean): Promise<void> {
   };
 
   form.addEventListener('submit', (e) => { e.preventDefault(); void launch(); });
+  go.disabled = false; // Until here, sending the form would only reload the page.
   const launch = async (): Promise<void> => {
     const line = input.value.trim(), m = entry; if (busy || !m) return; if (!line) { input.focus(); return; }
     busy = true; go.setAttribute('aria-busy', 'true'); at('result').hidden = true; const mine = ++flight, now = task;
