@@ -82,7 +82,8 @@ class TableModel:
         dice, texts, ids = np.random.default_rng(seed), [], []
         for p in prompts:
             skill, k = self._read(p)
-            for option in dice.choice(self.options, tries, p=np.exp(self._log_softmax(self.table[skill]))):
+            chances = np.exp(self._log_softmax(self.table[skill]))
+            for option in dice.choice(self.options, tries, p=chances).tolist():
                 texts.append(self._write(skill, k, option))
                 ids.append((option, skill, k))
         return texts, np.array(ids, np.int32), np.full(len(ids), 3, np.int32)
