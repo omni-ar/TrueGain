@@ -53,6 +53,8 @@ jobs:
       - run: npm ci
       - run: npm run types
       - run: npm run build
+      - name: Does the page's log check agree with the Python one?
+        run: node tools/audit-check.mjs python3
 
   # The published models, from their files alone. PyTorch is not installed here on purpose.
   models:
