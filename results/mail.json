@@ -1,0 +1,53 @@
+{
+ "decisions": 5952,
+ "everything": {
+  "good": 3066,
+  "blocked": 412,
+  "kinds": 608
+ },
+ "known": {
+  "good": 790,
+  "blocked": 19,
+  "kinds": 160
+ },
+ "new": {
+  "good": 898,
+  "blocked": 52,
+  "kinds": 448
+ },
+ "early": {
+  "good": 140,
+  "blocked": 8,
+  "kinds": 14
+ },
+ "later": {
+  "good": 97,
+  "blocked": 7,
+  "kinds": 14
+ },
+ "gap": {
+  "points": 0.033855825885934984,
+  "low": 0.007478310464882714,
+  "high": 0.06023334130698725
+ },
+ "fade": {
+  "points": 0.0071428571428571435,
+  "low": -0.028388120857656393,
+  "high": 0.042673835143370684
+ },
+ "verdict": "yes",
+ "unknown_blocked": 0,
+ "if_unknown_good": 0.05790645879732739,
+ "unknown_known": 0,
+ "if_unknown_good_known": 0.024050632911392405,
+ "biggest": {
+  "name": "sender 2379",
+  "good": 599,
+  "blocked": 313,
+  "new": true
+ },
+ "ask_first": [],
+ "since": 2381,
+ "spam_caught": 465,
+ "spam": 506
+}
