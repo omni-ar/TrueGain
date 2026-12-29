@@ -85,4 +85,4 @@ PyTorch, JAX, LoRA, ONNX Runtime, FastAPI, Docker, GitHub Actions, TypeScript an
 
 `truegain/` holds the experiments and the check, `pilot/` the frontier contests and the mail test, `service/` the web service, `web/` the website, and `results/` the data.
 
-[MIT licence](LICENSE). The typefaces Besley, Red Hat Mono and Routed Gothic keep their own, the SIL Open Font License.
+The typefaces Besley, Red Hat Mono and Routed Gothic are used under the SIL Open Font License.

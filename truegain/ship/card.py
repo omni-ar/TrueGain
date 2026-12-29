@@ -17,7 +17,6 @@ LEARNING, CHECK = Path("results/live-learning.json"), Path("results/live-learnin
 PAGE = """\
 ---
 library_name: onnx
-license: mit
 pipeline_tag: text-classification
 language:
 - code
@@ -87,8 +86,6 @@ Run the answer against hidden tests whenever you can. This model is only a cheap
 
 An automatic check refuses a new version if its file does not give the scores that PyTorch gave, or if it catches over
 {tolerance:.0f} points fewer of the exam's cheats than the version before it.
-
-MIT licence, the same as the code.
 """
 
 
