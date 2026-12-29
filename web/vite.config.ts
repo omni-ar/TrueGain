@@ -8,5 +8,5 @@ export default defineConfig({
   plugins: [numbers()],
   optimizeDeps: { exclude: ['onnxruntime-web'] },
   server: { fs: { allow: ['..'] }, port: 5173, strictPort: true, hmr: false },
-  build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: { main: 'index.html', log: 'log.html' } } },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1200, rollupOptions: { input: { main: 'index.html', check: 'check.html', log: 'log.html' } } },
 });

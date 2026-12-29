@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" class="on-paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueGain: does your filter block good things while they are new?</title>
+<meta name="description" content="Drop in a log of your filter's decisions and see how often good cases are blocked while their sender, device or product is still new. It runs in your browser. Nothing is uploaded.">
+<meta name="theme-color" content="#eef1ec">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./src/page/style.css">
+<link rel="stylesheet" href="./src/page/check.css">
+</head>
+<body>
+<a class="skip" href="#answer">Skip to the answer</a>
+<header class="top">
+  <a class="mark" href="./index.html">TrueGain</a>
+  <nav aria-label="Sections">
+    <a href="./index.html">Back to the film</a><a href="#open">Open a log</a><a href="#answer">The answer</a><a href="#how">How it decides</a><a href="./log.html">Full log</a>
+  </nav>
+</header>
+
+<main>
+<div class="report">
+  <section id="open" class="hangar">
+    <h1>Friendly fire</h1>
+    <div class="desk">
+      <div>
+        <p class="lead">A filter that learns from the past can shoot down honest newcomers: a new sender, a new device, a new product.</p>
+        <p>One overall false-alarm rate mixes new and known. Drop in your filter's log to see them apart. The file is read in this browser and sent nowhere.</p>
+      </div>
+      <form class="door" id="door">
+        <p class="bring"><label class="file"><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv"><span>Open your log</span></label> <span>or drop a CSV file anywhere on this page.</span></p>
+        <p class="need">One line for each decision, oldest first: what <b>kind</b> it was, whether it was <b>blocked</b>, and whether it was <b>good</b>, as known later.</p>
+        <div class="controls" id="choices"></div>
+        <p class="wrong" id="wrong" role="alert" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="answer" aria-live="polite">
+    <p class="which" id="which">Reading the example…</p>
+    <h2 id="verdict"></h2>
+    <p class="intro" id="because"></p>
+    <div class="fields" id="fields"></div>
+    <div class="columns findings">
+      <div><h3>Hit hardest</h3><p id="hit-note"></p><ol class="flights" id="flights"></ol></div>
+      <div><h3>What to do next</h3><div id="next"></div></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it decides</h2>
+    <dl class="faults">
+      <div><dt>What counts as new</dt><dd>A kind that first turned up after the filter was last trained. If you do not give that day, the first fifth of the log shows which kinds are known.</dd></div>
+      <div><dt>What is compared</dt><dd>Up to ten good cases of every new kind, its first ones, with up to ten of every known kind from the same period. So a sender with a thousand mails weighs no more than one with ten.</dd></div>
+      <div><dt>When it says yes</dt><dd>Only if the gap is larger than chance would explain, and with at least ten new and ten known kinds. How sure it is depends on the number of kinds, not of cases, because cases of one kind stand or fall together. On 2,400 made-up logs without any gap, it said yes 14 times. The price of that caution: it missed about half of the real gaps of 15 points, mostly in logs with few kinds.</dd></div>
+      <div><dt>What it cannot tell</dt><dd>Why. New kinds can also differ in other ways than being new. And if nobody ever checks what was blocked, no log can show the mistakes. That is why it lists what to look at first.</dd></div>
+      <div><dt>For data that must not leave a server</dt><dd>The same check runs in a terminal and needs nothing but Python: <code>python -m truegain.check log.csv --kind device</code></dd></div>
+    </dl>
+  </section>
+</div>
+</main>
+<script type="module" src="./src/check.ts"></script>
+</body>
+</html>
