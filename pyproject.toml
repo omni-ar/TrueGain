@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "truegain"
 version = "0.1.0"
-description = "Finds out whether a filter blocks good things more often while they are new."
+description = "A small network that learns from the attacks of frontier AI models, and a measure of what such a defence costs."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
