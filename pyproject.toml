@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "truegain"
 version = "0.1.0"
-description = "A small network that learns from the attacks of frontier AI models, and a measure of what such a defence costs."
+description = "A small AI that learns from its attackers, tested in live contests against frontier models."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["torch>=2.6"]
