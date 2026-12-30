@@ -20,10 +20,11 @@ The attacks stay in a closed sandbox. A frontier model writes a short program th
 | What did that cost? | **More wrong blocks.** Of 76 right answers that had not come up in practice, it blocked 26%, and the copy that never changed 20%. Of 73 that had, neither blocked any. |
 | Can it prepare itself? | **Yes, up to a point.** For twelve generations it learned from whatever fooled it, bred by its own attacker. It never trained on a frontier model's cheat, and went from stopping 5% of them to 68%. Lessons picked at random did about as well (66%). |
 | Can older language models learn it too? | **Not from 16 examples.** On general Python tasks, 16 examples from a newer attacker brought three small guards 0 to 4 points, too little for the rule set beforehand. They did not help Claude Haiku 4.5. |
+| Does it work on whole servers? | **Not well enough.** A small, unchanged AI model from 2024 got a trained detector on top, with recorded AI agents on simulated company servers as lessons. On servers it had not seen, it ranked sabotage above honest work in 62.5% of comparisons for 19 newer models (50% is guessing). Asked directly, the same model reached 52.6%, and simple word counts 60.1%. The gain of 9.9 points missed the required 10. In practice it had reached about 93%. It was as weak against older models, so their age does not explain the drop. |
 | Can a defence do harm? | **Yes.** AI models that train themselves are guarded by detectors too. On small models, one blocked 35% of right answers to a new skill in the average run, and 0.1% on familiar work. Behind another, the language model MiniCPM5-1B learned a new skill in 0 of 15 runs. When as many wrong blocks as the detector would make were spread at random at each step, 10 of 15 did. A second language model did not confirm it. |
 | Does asking before blocking help? | **Yes, if the answers are good.** Up to four careful checks at each training step raised small models from 46% to 66% of the new skill, and MiniCPM5-1B from 0 to 4 of 10 runs. With 10% wrong checks, the small models were back at 49%. |
 
-"Learned" means that more than 40% of new questions were answered correctly. For the contest and the ten repeat runs on MiniCPM5-1B, the rules were written first. The data behind every result is in `results/`.
+"Learned" means that more than 40% of new questions were answered correctly. For the contest, the server test and the ten repeat runs on MiniCPM5-1B, the rules were written first. The data behind every result is in `results/`.
 
 ## System design
 
@@ -75,7 +76,8 @@ All 279 tests need every extra: `pip install -e ".[dev,real,tpu,ship]"`, then `p
 
 - **It is a research prototype.** The contest uses one-line programs, and the largest model trained here has 1.1 billion weights. The harm in a language model rests on one model and one skill.
 - **Our own method lost.** A detector that also learns from its checks came fourth of five on the language model.
-- **The attackers still get through about half of the time.** Nothing here was tested on a bank or on any real system.
+- **The attackers still get through about half of the time** in the contest. Nothing here was tested on a bank or on any real system.
+- **The server test is incomplete.** The main test, with a model three times as large, was cut off by a computer restart. We did not resume it, and knew the small model's result by then. That one, set to block 5% of honest work, blocked 23% and caught 36% of the sabotage.
 - **The log check cannot say why.** New kinds may differ in other ways too, and mistakes that nobody ever looked at stay invisible.
 - **It is not the only way.** A library such as Fairlearn compares error rates between groups that you name. This tool finds what is new by itself and needs no code.
 
@@ -84,5 +86,7 @@ All 279 tests need every extra: `pip install -e ".[dev,real,tpu,ship]"`, then `p
 PyTorch, JAX, LoRA, ONNX Runtime, FastAPI, Docker, GitHub Actions, TypeScript and three.js. The film is drawn in code, without downloaded models or footage.
 
 `truegain/` holds the experiments and the check, `pilot/` the frontier contests and the mail test, `service/` the web service, `web/` the website, and `results/` the data.
+
+The server test uses recordings from [LinuxArena](https://arxiv.org/abs/2604.15384): the lessons are from its public transcripts (CC BY 4.0), the exam from its public leaderboard runs, for evaluation only.
 
 The typefaces Besley, Red Hat Mono and Routed Gothic are used under the SIL Open Font License.
