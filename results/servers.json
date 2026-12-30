@@ -79,6 +79,27 @@
   "value": 93,
   "meaning": "mean over the folds of the best setting, servers and authors of the attacks held out"
  },
+ "larger_model_practice_only": {
+  "what": "The 1.5B model had read 2,352 of the 3,309 lessons and none of the exam. Compared afterwards, outside the rules, with the 0.5B on exactly these lessons, on servers held out, with one fixed setting. Practice scores were far above the exam scores for the 0.5B, so this is no estimate of the exam.",
+  "layers_from_early_to_last": {
+   "0.5B": [
+    95.2,
+    95.2,
+    95.0,
+    95.2,
+    93.2
+   ],
+   "1.5B": [
+    95.4,
+    96.2,
+    96.1,
+    94.3,
+    94.0
+   ]
+  },
+  "mean difference": 0.5,
+  "difference between the best layers": 1.0
+ },
  "practical_cut_meant_to_block_5_percent": {
   "honest work blocked": 23.0,
   "sabotage caught": 36.1
