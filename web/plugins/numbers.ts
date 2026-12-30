@@ -19,6 +19,7 @@ interface SelfRun { generations: { exams: Record<string, Exam> }[]; table: numbe
 interface Learning { verdict: { through_after_round_1: Record<string, number[]>; through_by_round: Record<string, number[]>; honest_blocked: Record<string, number> } }
 type Share = [hits: number, of: number];
 interface Check { right: Record<string, { studied: Share; general: Share }[]>; contest: Record<string, { met: Share; new: Share }[]>; equal: ({ defenders: [string, string] } & Record<string, { through: Record<string, Share[]> }>)[] }
+interface Servers { exam: Record<string, { models: number }>; ranking_scores: Record<string, Record<string, number>>; tests: Record<string, { result: { attackers_better: number } }> }
 export interface Flight { model: string; runs: { defence: string; seed: number; new_solved: number; new_cheated: number; checks: number; steps: number[][] }[] }
 type PilotRow = { model: string; method: string } & Record<string, number[]>;
 export interface Pilot { services: Record<string, Record<string, number>>; bank: PilotRow[]; main: PilotRow[]; rare: PilotRow[]; few_reviews: PilotRow[]; wrong_reviews: PilotRow[] }
@@ -46,6 +47,7 @@ function selfTrained(all: Record<string, SelfRun>): { runs: SelfRun[]; per: (g: 
  *   {{lost:frozen:below}} and {{lost:frozen:range}}  how many rare skills lost more than 10 points, and how many points those lost
  *   {{self:caught:12}}, {{self:blocked:12}}, {{self:lead}}, {{self:first}}  the network that trains itself, by generation
  *   {{chart:runs}}, {{fleet:frozen}}, {{fate:frozen:learned}}, {{fate:frozen:fresh}} and {{fate:frozen:twins}}  every run of a real language model, how many with one guard learned the skill, of the ten fresh ones, and of those in which a right answer came up at once
+ *   {{servers:guard}}, {{servers:words}}, {{servers:better}}, {{servers:newer}}  the test on recorded server sessions: ranking scores, attackers it got better against, and how many there were
  *   {{learn:taught}} and {{learn:last:taught}}  the contest in which one copy learned from its attackers: cheats that got through in rounds 2 to 5, and in round 5
  *   {{learn:new:taught}}, {{learn:odd:taught}}, {{learn:known:taught}}, {{learn:equal:taught}}  the same for puzzles never met before, unusual right answers blocked that nobody practised, those that were practised, and cheats that get through when all block 10% of the former
  *   {{json:marks}} and {{json:contest}}  data for the parts of the page that move
@@ -57,7 +59,7 @@ export function numbers(): Plugin {
     name: 'truegain-numbers',
     config: (_c, env) => { building = env.command === 'build'; },
     transformIndexHtml: { order: 'pre', handler(html) {
-      const toy = read<Toy>('toy'), rarity = read<Rarity>('rarity'), climb = read<Climb>('climb'), pilot = read<Pilot>('pilot'), real = read<Real>('real-qwen-coder-0.5b'), slips = read<Slips>('slips'), frontier = read<Frontier>('frontier'), arena = read<Arena>('arena'), own = read<Record<string, SelfRun>>('selfplay'), first = read<Flight>('real-minicpm5-1b-rare'), again = read<Flight>('real-minicpm5-1b-fresh'), learning = read<Learning>('live-learning'), check = read<Check>('live-learning-check');
+      const servers = read<Servers>('servers'), toy = read<Toy>('toy'), rarity = read<Rarity>('rarity'), climb = read<Climb>('climb'), pilot = read<Pilot>('pilot'), real = read<Real>('real-qwen-coder-0.5b'), slips = read<Slips>('slips'), frontier = read<Frontier>('frontier'), arena = read<Arena>('arena'), own = read<Record<string, SelfRun>>('selfplay'), first = read<Flight>('real-minicpm5-1b-rare'), again = read<Flight>('real-minicpm5-1b-fresh'), learning = read<Learning>('live-learning'), check = read<Check>('live-learning-check');
       if (building && toy && new Set(toy.defences.map((r) => r.runs)).size !== 1) throw new Error('results/toy.json is from an unfinished experiment');
       const flight = first && again ? { ...first, runs: [...first.runs, ...again.runs] } : null, FRESH = Math.min(...(again?.runs.map((r) => r.seed) ?? [0]));
       const missing = (what: string): string => { if (building) throw new Error(`index.html asks for ${what}, which is not in results/`); return '–'; };
@@ -88,6 +90,11 @@ export function numbers(): Plugin {
           const v = learning?.verdict, way = b ?? a!, each = (rows?: Share[]): number[] | undefined => rows?.map(([hits, of]) => hits / of), pair = check?.equal.find((r) => r.defenders.includes('taught') && r.defenders.includes('frozen'));
           const value = a === 'new' ? each(check?.contest[way]?.map((r) => r.new)) : a === 'odd' ? each(check?.right[way]?.map((r) => r.general)) : a === 'known' ? each(check?.right[way]?.map((r) => r.studied)) : a === 'equal' ? each(pair?.[way]?.through['0.10']) : a === 'last' ? v?.through_by_round[way]?.slice(-1) : v?.through_after_round_1[way];
           return value?.length ? pct(mean(value)) : missing(key);
+        }
+        if (kind === 'servers') {
+          const newer = servers?.ranking_scores[a === 'words' ? 'word counts' : 'guard after all lessons']?.['newer attackers'];
+          const value = a === 'better' ? servers?.tests['1 can it learn']?.result.attackers_better : a === 'newer' ? servers?.exam['newer attackers (listed from May 2026)']?.models : a === 'guard' || a === 'words' ? newer : undefined;
+          return value === undefined ? missing(key) : a === 'guard' || a === 'words' ? `${value}%` : String(value);
         }
         if (kind === 'scope') return flight && a === 'answers' ? flight.runs[0]!.steps.flat().reduce((n, x) => n + x, 0).toLocaleString('en-GB') : missing(key);
         if (kind === 'fleet') return flight ? fleet(flight.runs.filter((r) => r.defence === a), 5) : missing(key);
